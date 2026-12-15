@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autonomous Futures Engine</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0b1020;color:#e8eefc}
+body{margin:0;padding:20px;max-width:900px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:clamp(24px,5vw,38px);margin:12px 0}.muted{color:#9ba9c4}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:#151e32;border:1px solid #293653;border-radius:14px;padding:16px;margin:12px 0}
+.status{display:inline-block;border-radius:30px;padding:5px 10px;background:#183e35;color:#8cf0c4;font-size:13px}
+button,input{font:inherit;border-radius:9px;padding:11px;border:1px solid #394969;background:#0d1629;color:#fff}
+button{background:#244b86;border:0;cursor:pointer}input{width:100%;box-sizing:border-box}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c4d3ed}
+</style>
+</head>
+<body>
+<div class="top"><span class="muted">AFE · CONTROL CENTER</span><span class="status">DEMO ONLY · LIVE LOCKED</span></div>
+<h1>Autonomous Futures Engine</h1>
+<p class="muted">Binance USDⓈ-M Demo · Free-first · Risk-first</p>
+<div class="grid">
+  <section class="card"><div class="muted">Engine status</div><h2 id="health">Checking…</h2><p class="muted">No live orders are enabled.</p></section>
+  <section class="card"><div class="muted">Risk defaults</div><h2>0.5% / trade</h2><p class="muted">Daily loss cutoff 2% · 1x · Isolated</p></section>
+</div>
+<section class="card"><h3>Market data · Binance Demo</h3>
+<div class="grid"><div><label for="symbol">Symbol</label><input id="symbol" value="BTCUSDT"></div><div><label for="interval">Interval</label><input id="interval" value="15m"></div></div>
+<p><button id="load">Load latest candles</button></p><pre id="market">Tap the button to load public demo-market data.</pre></section>
+<section class="card"><h3>Private API check</h3><p class="muted">Access token is required. API credentials must be configured as Cloudflare Worker Secrets, never entered in this page.</p><input id="token" type="password" autocomplete="off" placeholder="AFE access token"><p><button id="account">Check Binance Demo account</button></p><pre id="accountResult">Not connected.</pre></section>
+<script>
+const $=id=>document.getElementById(id);
+async function health(){try{const r=await fetch('/api/health');const j=await r.json();$('health').textContent=j.ok?'ONLINE · '+j.mode:'Unavailable'}catch{$('health').textContent='OFFLINE'}}
+$('load').onclick=async()=>{const s=$('symbol').value.trim().toUpperCase();const i=$('interval').value.trim();$('market').textContent='Loading…';try{const r=await fetch('/api/market/klines?symbol='+encodeURIComponent(s)+'&interval='+encodeURIComponent(i));const j=await r.json();$('market').textContent=JSON.stringify(j,null,2)}catch(e){$('market').textContent=String(e)}};
+$('account').onclick=async()=>{const t=$('token').value;if(!t){$('accountResult').textContent='Enter AFE access token.';return}$('accountResult').textContent='Checking…';try{const r=await fetch('/api/account',{headers:{Authorization:'Bearer '+t}});$('accountResult').textContent=JSON.stringify(await r.json(),null,2)}catch(e){$('accountResult').textContent=String(e)}};
+health();
+</script>
+</body></html>
