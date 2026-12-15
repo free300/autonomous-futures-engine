@@ -9,7 +9,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "afe-db"
-database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
+database_id = "33b1a4fe-e009-4b9d-a54f-9e3c33281b8c"
 migrations_dir = "migrations"
 
 [vars]
